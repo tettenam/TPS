@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prima Guerra Mondiale e Caporetto</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <h1>La Prima Guerra Mondiale e la Battaglia di Caporetto</h1>
+    <p>Progetto web semplice con dati caricati tramite XMLHttpRequest</p>
+  </header>
+
+  <section>
+    <h2>1. Panoramica Prima Guerra Mondiale</h2>
+    <div id="info-generali">Caricamento dati...</div>
+  </section>
+
+  <section>
+    <h2>2. Perdite umane per Paese</h2>
+    <label for="filtro-alleanza">Filtra per alleanza:</label>
+    <select id="filtro-alleanza" onchange="aggiornaTabellaPaesi()">
+      <option value="tutti">Tutti i paesi</option>
+      <option value="Intesa">Intesa</option>
+      <option value="Potenze centrali">Potenze centrali</option>
+    </select>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Paese</th>
+          <th>Alleanza</th>
+          <th>Mobilitati</th>
+          <th>Morti</th>
+          <th>Feriti</th>
+        </tr>
+      </thead>
+      <tbody id="tabella-paesi"></tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>3. Cronologia della Battaglia di Caporetto (1917)</h2>
+    <label for="scelta-data">Scegli una data:</label>
+    <select id="scelta-data" onchange="mostraTappa()"></select>
+    <div id="dettaglio-tappa"></div>
+  </section>
+
+  <section>
+    <h2>4. Cartine e movimenti delle truppe</h2>
+    <label for="scelta-mappa">Scegli una cartina:</label>
+    <select id="scelta-mappa" onchange="cambiaMappa()">
+      <option value="9ngyvfa7b0xf1.jpg">Offensiva di Caporetto (Generale)</option>
+      <option value="caporetto.jpg">Caporetto 24-26 ottobre 1917</option>
+      <option value="caporetto1 (1).jpg">Valle dell'Isonzo (Plezzo - Caporetto)</option>
+    </select>
+    <br>
+    <img id="immagine-mappa" src="9ngyvfa7b0xf1.jpg" alt="Cartina Battaglia di Caporetto">
+  </section>
+
+ 
+  <script>
+    var datiPaesi = [];
+    var datiCronologia = [];
+
+    function caricaDati1GM() {
+      var xhr = new XMLHttpRequest();
+      xhr.open("GET", "dati1GM.json", true);
+      xhr.onload = function() {
+        if (xhr.status === 200) {
+          var dati = JSON.parse(xhr.responseText);
+          var contenitore = document.getElementById("info-generali");
+          contenitore.innerHTML =
+            "<p><strong>Inizio:</strong> " + dati.evento.inizio + "</p>" +
+            "<p><strong>Fine:</strong> " + dati.evento.fine + "</p>" +
+            "<p><strong>Durata:</strong> " + dati.evento.durata + "</p>" +
+            "<p><strong>Causa immediata:</strong> " + dati.evento.causa_immediata + "</p>" +
+            "<p><strong>Vittime stimate:</strong> " + dati.conseguenze.vittime + "</p>";
+        }
+      };
+      xhr.send();
+    }
+
+    function caricaMorti1GM() {
+      var xhr = new XMLHttpRequest();
+      xhr.open("GET", "morti1GM.json", true);
+      xhr.onload = function() {
+        if (xhr.status === 200) {
+          var dati = JSON.parse(xhr.responseText);
+          datiPaesi = dati.prima_guerra_mondiale.paesi;
+          aggiornaTabellaPaesi();
+        }
+      };
+      xhr.send();
+    }
+
+    function aggiornaTabellaPaesi() {
+      var filtro = document.getElementById("filtro-alleanza").value;
+      var tbody = document.getElementById("tabella-paesi");
+      tbody.innerHTML = "";
+
+      for (var i = 0; i < datiPaesi.length; i++) {
+        var paese = datiPaesi[i];
+        if (filtro === "tutti" || paese.alleanza === filtro) {
+          tbody.innerHTML +=
+            "<tr>" +
+            "<td>" + paese.nome + "</td>" +
+            "<td>" + paese.alleanza + "</td>" +
+            "<td>" + paese.soldati_mobilitati.toLocaleString("it-IT") + "</td>" +
+            "<td>" + paese.morti.toLocaleString("it-IT") + "</td>" +
+            "<td>" + paese.feriti.toLocaleString("it-IT") + "</td>" +
+            "</tr>";
+        }
+      }
+    }
+
+    function caricaCaporetto() {
+      var xhr = new XMLHttpRequest();
+      xhr.open("GET", "cronologia_caporetto.json", true);
+      xhr.onload = function() {
+        if (xhr.status === 200) {
+          var dati = JSON.parse(xhr.responseText);
+          datiCronologia = dati.battaglia_caporetto.cronologia_movimenti;
+
+          var select = document.getElementById("scelta-data");
+          select.innerHTML = "";
+          for (var i = 0; i < datiCronologia.length; i++) {
+            select.innerHTML += "<option value='" + i + "'>" + datiCronologia[i].data + "</option>";
+          }
+          mostraTappa();
+        }
+      };
+      xhr.send();
+    }
+
+    function mostraTappa() {
+      var indice = document.getElementById("scelta-data").value;
+      var tappa = datiCronologia[indice];
+      var div = document.getElementById("dettaglio-tappa");
+      div.innerHTML =
+        "<p><strong>Luogo:</strong> " + tappa.luogo + "</p>" +
+        "<p><strong>Movimento:</strong> " + tappa.movimento + "</p>" +
+        "<p><strong>Azione:</strong> " + tappa.azione + "</p>" +
+        "<p><strong>Risultato:</strong> " + tappa.risultato + "</p>";
+    }
+
+    function cambiaMappa() {
+      var fileScelto = document.getElementById("scelta-mappa").value;
+      document.getElementById("immagine-mappa").src = fileScelto;
+    }
+
+    caricaDati1GM();
+    caricaMorti1GM();
+    caricaCaporetto();
+  </script>
+
+</body>
+</html>
